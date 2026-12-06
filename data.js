@@ -26,7 +26,7 @@
     { k: "chronic", bn: "শারীরিক সমস্যা (দীর্ঘমেয়াদী)", en: "Physical problems (long-term)", type: "multi", req: false, opts: [O("ডায়াবেটিস", "Diabetes"), O("প্রেশার", "Blood pressure"), O("অন্যান্য", "Others")] },
     { k: "height", bn: "উচ্চতা", en: "Height", type: "number", req: true, unit: "cm" },
     { k: "weight", bn: "ওজন", en: "Weight", type: "number", req: true, unit: "kg" },
-    { k: "temp", bn: "টেম্পারেচার", en: "Temperature", type: "number", req: true, unit: "°F" },
+    { k: "temp", bn: "শারীরিক তাপমাত্রা", en: "Temperature", type: "number", req: true, unit: "°F" },
   ];
   // Package 1 has haemoglobin and urine tests; Package 2 does not (BRD 13).
   const PACKAGE = [
