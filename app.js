@@ -27,6 +27,10 @@
     navDash: ["ড্যাশবোর্ড", "Dashboard"], navNew: ["নতুন জরিপ", "New Survey"], navHist: ["আমার তথ্য", "My Data"], mand: ["আবশ্যক", "Required"], hello: ["শুভ সকাল,", "Good morning,"],
     totalSub: ["মোট জমা", "Total submitted"], memberCt: ["ব্র্যাক সদস্য", "BRAC members"], activity: ["সাম্প্রতিক কার্যকলাপ", "Recent activity"], mobile: ["মোবাইল", "Mobile"], branchL: ["ব্রাঞ্চ", "Branch"],
     memberDesc: ["ক্লায়েন্ট একজন নিবন্ধিত ব্র্যাক মেম্বার", "The client is a registered BRAC member"], nonMemberDesc: ["ক্লায়েন্ট ব্র্যাকের কোনো কর্মসূচির সাথে যুক্ত নন", "The client is not part of any BRAC programme"],
+    scanBtn: ["NID কার্ড স্ক্যান করুন", "Scan NID card"], or: ["অথবা", "or"], scanning: ["কার্ড পড়া হচ্ছে…", "Reading the card…"],
+    scanNoKey: ["Gemini API কী সেট করা নেই। লগইন স্ক্রিনের নিচের ডান কোণার ছোট কী (🔑) বাটন থেকে কী যোগ করুন।", "No Gemini API key is set. Add it with the small key button at the bottom right of the login screen."],
+    scanFail: ["কার্ড থেকে তথ্য পড়া যায়নি। পরিষ্কার ছবি তুলে আবার চেষ্টা করুন বা নম্বর টাইপ করুন।", "Could not read the card. Retake a clear photo or type the number."],
+    scanDone: ["কার্ড থেকে পাওয়া তথ্য", "Read from the card"], scanHint: ["যাচাই করুন চাপলে তথ্যগুলো জরিপ ফর্মে বসে যাবে। ভুল থাকলে ফর্মে ঠিক করে নিন।", "Tap Validate and these will be filled into the survey form. Fix anything wrong in the form."],
     forgot: ["ভুলে গেছেন?", "Forgot?"], idHint: ["আপনার পিন লিখুন", "Enter your PIN"], newClient: ["নতুন ক্লায়েন্ট", "New client"],
     home: ["হোম", "Home"], create: ["তৈরি করুন", "Create"], surveys: ["জরিপের তালিকা", "Survey List"], pending: ["সিঙ্ক বাকি", "Pending Sync"],
     dashboard: ["ড্যাশবোর্ড", "Dashboard"], logout: ["লগআউট", "Logout"], syncNow: ["এখন সিঙ্ক করুন", "Sync now"],
@@ -115,6 +119,7 @@
   function chrome(name) {
     const sc = $("#screen");
     sc.classList.toggle("noabar", name === "login");
+    sc.classList.toggle("onlogin", name === "login");
     sc.classList.toggle("nonav", !S.user || name === "login" || name === "apps" || name === "mhome");
     $("#menuIc").textContent = ROOTS.includes(name) ? "menu" : "arrow_back";
     $("#menuBtn").dataset.mode = ROOTS.includes(name) ? "menu" : "back";
@@ -128,7 +133,7 @@
     if (S.stack.length > 1) { S.stack.pop(); render(); } else toast(S.lang === "bn" ? "এটিই প্রথম স্ক্রিন" : "Already on the first screen");
   }
   function homeName() { return S.user && S.user.role === "SK" ? "home" : "mhome"; }
-  function goHome() { S.stack = [["apps"], [homeName()]]; render(); }
+  function goHome() { S.scan = null; S.stack = [["apps"], [homeName()]]; render(); }
 
   function render() {
     closeLayer(); drawer(false);
@@ -266,6 +271,9 @@
       <label class="nlabel" for="nidIn">${esc(t("nidTitle"))}</label>
       <div class="nid-in" id="nidBox"><input id="nidIn" inputmode="numeric" maxlength="17" placeholder="Ex: 1990123456789"></div><div id="nidErr"></div>
       <div style="margin-top:30px"><button class="btn-main" id="valBtn">${icon("verified_user", 24)}<span>${esc(t("validate"))}</span></button></div>
+      <div class="or-line">${esc(t("or"))}</div>
+      <button class="btn-soft" id="scanBtn" style="width:100%;margin-top:12px">${icon("document_scanner", 22)}<span>${esc(t("scanBtn"))}</span></button><input type="file" id="scanFile" accept="image/*" hidden>
+      <div id="scanInfo">${scanInfoHtml(S.scan)}</div>
       <div id="nidResult"></div>
       <div class="demo-nids" id="demoNids"><div class="st">${icon("science", 20)}<span>${S.lang === "bn" ? "ডেমো NID" : "Demo NIDs"}</span><small>${S.lang === "bn" ? "পরীক্ষার জন্য" : "for testing"}</small>${icon("expand_more", 22).replace('class="ms"', 'class="ms chev"')}</div>
         <div class="body">${DEMO_NIDS.filter(d => d.ct === ct).map(d => `<button class="dn" data-nid="${d.nid}"><b>${bnDigits(d.nid)}</b><span>${esc(S.lang === "bn" ? d.bn : d.en)}</span></button>`).join("")}</div></div></div>`;
@@ -273,6 +281,16 @@
     $("#demoNids .st").onclick = () => $("#demoNids").classList.toggle("open");
     $$("#demoNids [data-nid]").forEach(b => b.onclick = () => { inp.value = b.dataset.nid; $("#valBtn").click(); });
     inp.addEventListener("keydown", e => { if (e.key === "Enter") $("#valBtn").click(); });
+    $("#scanBtn").onclick = () => { if (!gemKey()) return alertDlg("", t("scanNoKey")); $("#scanFile").click(); };
+    $("#scanFile").onchange = async e => {
+      const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+      const sc = scrim(`<div class="progress"><div class="spin"></div><div>${esc(t("scanning"))}</div></div>`, false);
+      try {
+        const d = await readNidCard(f); sc.remove();
+        S.scan = d; $("#scanInfo").innerHTML = scanInfoHtml(d);
+        if (d.nid) { inp.value = bnDigits(d.nid); $("#nidBox").classList.remove("err"); $("#nidErr").innerHTML = ""; }
+      } catch (err) { sc.remove(); alertDlg("", err && err.userMsg ? err.userMsg : t("scanFail")); }
+    };
     $("#valBtn").onclick = () => {
       const nid = toAscii(inp.value).replace(/\D/g, "");
       $("#nidErr").innerHTML = ""; $("#nidBox").classList.remove("err"); $("#nidResult").innerHTML = "";
@@ -371,14 +389,17 @@
   SCREENS.survey = (a) => {
     setTitle(t("survey"));
     const p = a.person || {};
-    const v = { name: p.name || "", clientType: a.ct, mobile: p.mobile || "", headName: p.headName || "", gender: p.gender, birthYear: p.birthYear || "", nid: a.nid };
+    const sn = S.scan && S.scan.nid === a.nid ? S.scan : {}; // details read from the NID photo (only when it is this client's card)
+    const bloodQ = H.GENERAL.find(q => q.k === "blood"), bloodIdx = sn.blood ? bloodQ.opts.findIndex(o => o.en === sn.blood) : -1;
+    const v = { name: p.name || (S.lang === "bn" ? sn.nameBn || sn.nameEn : sn.nameEn || sn.nameBn) || "", clientType: a.ct, mobile: p.mobile || "", headName: p.headName || (S.lang === "bn" ? sn.headBn || sn.headEn : sn.headEn || sn.headBn) || "", gender: p.gender, birthYear: p.birthYear || sn.birthYear || "", nid: a.nid, blood: bloodIdx >= 0 ? bloodIdx : undefined };
+    const addr = sn.address || "";
     content.innerHTML = `<div class="page" style="padding-bottom:0"><span class="chip">${esc(a.ct === 0 ? t("member") : t("nonMember"))}</span>
       <h2 class="h-hero" style="margin-top:12px;font-size:30px">${esc(t("survey"))}</h2><p class="h-sub" style="margin-bottom:22px">${esc(S.lang === "bn" ? "ক্লায়েন্টের তথ্য সংগ্রহ করুন" : "Capture the client's health information")}</p>
       <div class="fsec"><div class="st">${icon("person", 24)}<span>${esc(t("general"))}</span></div>${H.GENERAL.map(q => field(q, v[q.k])).join("")}</div>
       <div class="fsec low" id="pkgSec"><div class="st">${icon("inventory_2", 24)}<span class="stt">${esc(t("pkg"))}</span></div><div id="pkgBody"><div class="empty" style="padding:10px">${esc(t("selectPkg"))}</div></div></div>
-      <div class="fsec collapse" id="socioSec"><div class="st">${icon("analytics", 24)}<span>${esc(t("socio"))}</span><small>${esc(t("optional"))}</small>${icon("expand_more", 24).replace('class="ms"', 'class="ms chev"')}</div><div class="body">
+      <div class="fsec collapse${addr ? " open" : ""}" id="socioSec"><div class="st">${icon("analytics", 24)}<span>${esc(t("socio"))}</span><small>${esc(t("optional"))}</small>${icon("expand_more", 24).replace('class="ms"', 'class="ms chev"')}</div><div class="body">
         <div class="subhead" style="margin-top:6px">${esc(t("assetInfo"))}</div>${H.SOCIO.filter(q => q.group === "asset").map(q => field(q, null)).join("")}
-        <div class="subhead">${esc(t("personal"))}</div>${H.SOCIO.filter(q => q.group === "personal").map(q => field(q, null)).join("")}
+        <div class="subhead">${esc(t("personal"))}</div>${H.SOCIO.filter(q => q.group === "personal").map(q => field(q, q.k === "presentAddr" && addr ? addr : null)).join("")}
       </div></div></div>
       <div class="actions"><button class="btn-main" id="subBtn"><span>${esc(t("submit"))}</span>${icon("arrow_forward", 24)}</button></div>`;
     const pkgSel = $('select[data-k="package"]');
@@ -505,7 +526,7 @@
       else if (k === "list") go("list", "all"); else if (k === "pending") go("list", "pending"); else if (k === "logout") logout();
     });
   }
-  function logout() { S.user = null; S.stack = [["login"]]; render(); }
+  function logout() { S.user = null; S.scan = null; S.stack = [["login"]]; render(); }
   function overflow() {
     closeLayer();
     const sc = document.createElement("div"); sc.style.cssText = "position:absolute;inset:0"; sc.onclick = closeLayer; layer.appendChild(sc);
@@ -522,11 +543,88 @@
     });
   }
 
+  // ---------------- NID photo reading (Google Gemini) ----------------
+  // The API key is pasted by the user (small key button on the login screen) and kept only in this browser's localStorage.
+  const GEM = "https://generativelanguage.googleapis.com/v1beta";
+  const gemKey = () => store.get("gemKey", "");
+  const gemModel = () => store.get("gemModel", "gemini-2.5-flash");
+  const bnTxt = (b, e) => (S.lang === "bn" ? b : e);
+  const gemErr = (status) => {
+    const e = new Error("gemini " + status);
+    e.userMsg = status === 400 || status === 401 || status === 403 ? bnTxt("Gemini এই API কী গ্রহণ করেনি। লগইন স্ক্রিনের কী বাটন থেকে সঠিক কী দিন।", "Gemini rejected the API key. Paste a valid key with the key button on the login screen.")
+      : status === 429 ? bnTxt("Gemini-র কোটা শেষ বা অনেক বেশি অনুরোধ। একটু পরে আবার চেষ্টা করুন।", "Gemini quota or rate limit reached. Try again shortly.")
+      : status === 0 ? bnTxt("Gemini-র সাথে সংযোগ হয়নি। ইন্টারনেট দেখুন।", "Could not reach Gemini. Check the internet connection.") : t("scanFail");
+    return e;
+  };
+  // pick the newest stable "flash" model this key can use (best speed/accuracy/cost for reading ID cards)
+  async function pickModel(key) {
+    let r; try { r = await fetch(`${GEM}/models?pageSize=200`, { headers: { "x-goog-api-key": key } }); } catch (e) { throw gemErr(0); }
+    if (!r.ok) throw gemErr(r.status);
+    const j = await r.json(); let best = null, bv = -1;
+    for (const m of j.models || []) {
+      const mm = /^models\/gemini-(\d+(?:\.\d+)?)-flash$/.exec(m.name || "");
+      if (mm && (m.supportedGenerationMethods || []).includes("generateContent") && parseFloat(mm[1]) > bv) { bv = parseFloat(mm[1]); best = m.name.slice(7); }
+    }
+    return best || "gemini-2.5-flash";
+  }
+  function keyDialog() {
+    const sc = scrim(`<div class="alert"><h3>Gemini API key</h3>
+      <p style="margin-bottom:6px">${esc(bnTxt("NID ছবি পড়তে ব্যবহার হবে। কী শুধু এই ব্রাউজারে থাকে। ছবি Google Gemini-তে পাঠানো হয় — শুধু নমুনা কার্ড ব্যবহার করুন।", "Used to read NID photos. The key stays in this browser only. Photos are sent to Google Gemini, so use sample cards only."))}</p>
+      <input class="keyinp" id="keyIn" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" value="${esc(gemKey())}">
+      <div class="keystat" id="keyStat">${gemKey() ? esc(bnTxt("কী সেট করা আছে · মডেল: ", "Key saved · model: ") + gemModel()) : ""}</div>
+      <div class="acts"><button id="keyClear">${esc(bnTxt("মুছুন", "Clear"))}</button><button id="keyCancel">${esc(t("cancel"))}</button><button id="keySave">${esc(bnTxt("সংরক্ষণ", "Save"))}</button></div></div>`);
+    const stat = (m, c) => { const el = $("#keyStat", sc); el.textContent = m; el.className = "keystat " + (c || ""); };
+    $("#keyCancel", sc).onclick = () => sc.remove();
+    $("#keyClear", sc).onclick = () => { store.set("gemKey", ""); store.set("gemModel", ""); $("#keyBtn").classList.remove("set"); sc.remove(); toast(bnTxt("কী মুছে ফেলা হয়েছে", "Key removed")); };
+    $("#keySave", sc).onclick = async () => {
+      const k = $("#keyIn", sc).value.trim(); if (!k) return stat(bnTxt("কী পেস্ট করুন", "Paste the key first"), "bad");
+      stat(bnTxt("যাচাই হচ্ছে…", "Checking…"));
+      try { const m = await pickModel(k); store.set("gemKey", k); store.set("gemModel", m); $("#keyBtn").classList.add("set"); stat(bnTxt("সংরক্ষিত · মডেল: ", "Saved · model: ") + m, "ok"); setTimeout(() => sc.remove(), 900); }
+      catch (e) { stat(e.userMsg || t("scanFail"), "bad"); }
+    };
+  }
+  // shrink the photo so it uploads fast on mobile data
+  async function photoToJpeg(file) {
+    const bmp = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.88).split(",")[1];
+  }
+  const NID_PROMPT = `This is a photo of a Bangladesh National ID card (old NID or smart card; front or back side). Read it and return the fields below.
+Rules: use ASCII digits (0-9) for nid and birthYear; nid is digits only with no spaces; birthYear is the 4-digit year of the date of birth; blood is one of A+,A-,B+,B-,AB+,AB-,O+,O- or empty; headBn/headEn is the husband's name if printed, otherwise the father's name; address is the present address text if printed (usually on the back of the old card), else empty. nameBn/headBn are in Bangla script as printed, nameEn/headEn in English as printed. Never guess: use an empty string for anything not clearly visible. Set isNidCard false if the photo is not an ID card.`;
+  async function readNidCard(file) {
+    const key = gemKey(); if (!key) throw Object.assign(new Error("nokey"), { userMsg: t("scanNoKey") });
+    let data; try { data = await photoToJpeg(file); } catch (e) { throw Object.assign(new Error("img"), { userMsg: t("scanFail") }); }
+    const str = { type: "STRING" };
+    const body = { contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data } }, { text: NID_PROMPT }] }],
+      generationConfig: { temperature: 0, responseMimeType: "application/json", responseSchema: { type: "OBJECT", properties: { isNidCard: { type: "BOOLEAN" }, nid: str, nameBn: str, nameEn: str, headBn: str, headEn: str, birthYear: str, blood: str, address: str }, required: ["isNidCard"] } } };
+    let r; try { r = await fetch(`${GEM}/models/${gemModel()}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body) }); } catch (e) { throw gemErr(0); }
+    if (!r.ok) throw gemErr(r.status);
+    let d; try { const j = await r.json(); d = JSON.parse(j.candidates[0].content.parts[0].text); } catch (e) { throw gemErr(-1); }
+    if (!d.isNidCard) throw gemErr(-1);
+    const clean = {
+      nid: toAscii(d.nid).replace(/\D/g, ""), nameBn: (d.nameBn || "").trim(), nameEn: (d.nameEn || "").trim(), headBn: (d.headBn || "").trim(), headEn: (d.headEn || "").trim(),
+      birthYear: ((toAscii(d.birthYear).match(/(?:19|20)\d{2}/) || [""])[0]), blood: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].includes((d.blood || "").trim()) ? d.blood.trim() : "", address: (d.address || "").trim(),
+    };
+    if (!Object.values(clean).some(Boolean)) throw gemErr(-1);
+    // front and back scanned separately: merge when it is the same card
+    const old = S.scan;
+    if (old && (!clean.nid || clean.nid === old.nid)) for (const k of Object.keys(old)) if (!clean[k]) clean[k] = old[k];
+    return clean;
+  }
+  function scanInfoHtml(d) {
+    if (!d) return "";
+    const rows = [[bnTxt("নাম", "Name"), bnTxt(d.nameBn || d.nameEn, d.nameEn || d.nameBn)], [bnTxt("বাবা/স্বামী", "Father/husband"), bnTxt(d.headBn || d.headEn, d.headEn || d.headBn)], ["NID", d.nid && bnDigits(d.nid)],
+      [bnTxt("জন্মসাল", "Birth year"), d.birthYear && bnDigits(d.birthYear)], [bnTxt("রক্তের গ্রুপ", "Blood group"), d.blood], [bnTxt("ঠিকানা", "Address"), d.address]].filter(r => r[1]);
+    return `<div class="scan-info"><b>${icon("document_scanner", 18)} ${esc(t("scanDone"))}</b>${rows.map(r => `${esc(r[0])}: <strong>${esc(r[1])}</strong>`).join("<br>")}<br><span style="opacity:.85">${esc(t("scanHint"))}</span></div>`;
+  }
+
   // ---------------- init ----------------
   function setLang(l) { S.lang = l; store.set("lang", l); document.documentElement.lang = l; buildDrawer(); if (S.stack.length) render(); }
   $("#menuBtn").onclick = () => { if (!S.user) return; if ($("#menuBtn").dataset.mode === "back") back(); else drawer(true); };
   $$("#bnav button").forEach(b => b.onclick = () => { if (!S.user) return; const k = b.dataset.nav; if (k === "home") goHome(); else if (k === "create") { goHome(); askClientType(); } else go("list", "all"); });
   $("#scrim").onclick = () => drawer(false);
+  $("#keyBtn").onclick = keyDialog; $("#keyBtn").classList.toggle("set", !!gemKey());
   $("#moreBtn").onclick = overflow;
   $("#lsw").onclick = () => setLang(S.lang === "bn" ? "en" : "bn");
     document.addEventListener("keydown", e => { if (e.key === "Escape") back(); });
