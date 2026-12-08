@@ -50,7 +50,7 @@
       O("সাইকেল", "Bicycle"), O("মোটরসাইকেল", "Motorcycle"), O("রিকশা/ভ্যান", "Rickshaw/van"), O("সেলাই মেশিন", "Sewing machine"), O("ফ্রিজ", "Fridge"),
       O("বৈদ্যুতিক ফ্যান", "Electric fan"), O("কম্পিউটার/ল্যাপটপ", "Computer/laptop"), O("গবাদি পশু (গরু/ছাগল)", "Livestock (cow/goat)"), O("অন্যান্য (উল্লেখ করুন)", "Others (specify)")] },
     { k: "house", bn: "গৃহস্থালির ধরন", en: "Household type", type: "select", group: "asset", opts: [
-      O("কাচা (মাটি, বাঁশ, খড় ইত্যাদি)", "Kutcha (mud, bamboo, straw)"), O("আধা-পাকা", "Semi-pucca"), O("পাকা (ইট, সিমেন্ট, কংক্রিট)", "Pucca (brick, cement, concrete)"), O("গৃহহীন", "Homeless")] },
+      O("কাঁচা ঘর (মাটি, বাঁশ, খড় ইত্যাদি)", "Kacha Ghor (Kutcha house)"), O("সেমি পাকা ঘর", "Semi Pakka Ghor (Semi-pucca)"), O("পাকা ঘর (ইট, সিমেন্ট, কংক্রিট)", "Pakka Ghor (Pucca house)"), O("গৃহহীন", "Homeless")] },
     { k: "homeLand", bn: "বাড়ির জমির মালিকানা", en: "Ownership of homestead land", type: "select", group: "asset", opts: [O("নিজস্ব", "Own"), O("ভাড়ায় নেওয়া", "Rented"), O("অন্যান্য (উল্লেখ করুন)", "Others (specify)")] },
     { k: "farmLand", bn: "আবাদি জমির ধরণ", en: "Type of cultivable land", type: "select", group: "asset", opts: [O("নিজস্ব জমি", "Own land"), O("ভাড়ায় নেওয়া জমি", "Leased land"), O("নেই", "None"), O("অংশীদারত্বে", "Sharecropping"), O("অন্যান্য (উল্লেখ করুন)", "Others (specify)")] },
     { k: "economic", bn: "পরিবারের আর্থিক অবস্থা", en: "Household economic status", type: "select", group: "asset", opts: [
