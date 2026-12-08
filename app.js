@@ -114,13 +114,13 @@
   function progress(msg, ms, done) { const sc = scrim(`<div class="progress"><div class="spin"></div><div>${esc(msg)}</div></div>`, false); setTimeout(() => { sc.remove(); done && done(); }, ms); }
 
   function setTitle(s) { $("#title").textContent = s; }
-  const ROOTS = ["login", "apps", "home", "mhome"];
+  const ROOTS = ["login", "home", "mhome"];
   const NAVTAB = { home: "home", nid: "create", profile: "create", survey: "create", list: "history", record: "history" };
   function chrome(name) {
     const sc = $("#screen");
     sc.classList.toggle("noabar", name === "login");
     sc.classList.toggle("onlogin", name === "login");
-    sc.classList.toggle("nonav", !S.user || name === "login" || name === "apps" || name === "mhome");
+    sc.classList.toggle("nonav", !S.user || name === "login" || name === "mhome");
     $("#menuIc").textContent = ROOTS.includes(name) ? "menu" : "arrow_back";
     $("#menuBtn").dataset.mode = ROOTS.includes(name) ? "menu" : "back";
     const tab = NAVTAB[name] === "history" && S.stack.length && S.stack[S.stack.length - 1][1] === "today" ? "home" : NAVTAB[name];
@@ -133,7 +133,7 @@
     if (S.stack.length > 1) { S.stack.pop(); render(); } else toast(S.lang === "bn" ? "এটিই প্রথম স্ক্রিন" : "Already on the first screen");
   }
   function homeName() { return S.user && S.user.role === "SK" ? "home" : "mhome"; }
-  function goHome() { S.scan = null; S.stack = [["apps"], [homeName()]]; render(); }
+  function goHome() { S.scan = null; S.stack = [[homeName()]]; render(); }
 
   function render() {
     closeLayer(); drawer(false);
@@ -154,7 +154,7 @@
     $$("#bnav .nl").forEach((el, i) => el.textContent = nl[i]);
     $$("#lsw span").forEach(s => s.classList.toggle("on", s.dataset.l === S.lang));
     // like DCS, the language switch sits in the toolbar on the home screen only
-    $("#lsw").style.display = name === "home" || name === "mhome" || name === "apps" ? "" : "none";
+    $("#lsw").style.display = name === "home" || name === "mhome" ? "" : "none";
   }
 
   // ---------------- screens ----------------
@@ -195,17 +195,8 @@
         return err(`${t("badPin")} — ${3 - S.fails} ${S.lang === "bn" ? "বার চেষ্টা বাকি" : "attempts left"}`);
       }
       S.fails = 0; S.user = user;
-      progress(S.lang === "bn" ? "এসএসও যাচাই হচ্ছে…" : "Signing in with SSO…", 700, () => { S.stack = [["apps"]]; buildDrawer(); render(); });
+      progress(S.lang === "bn" ? "এসএসও যাচাই হচ্ছে…" : "Signing in with SSO…", 700, () => { S.stack = [[homeName()]]; buildDrawer(); render(); });
     };
-  };
-
-  // Process flow: "User Select Health Application"
-  SCREENS.apps = () => {
-    setTitle(t("appName"));
-    content.innerHTML = `<div class="page"><h2 class="h-hero">${esc(t("hello"))}<br><span class="sec">${esc(S.user.name)}</span></h2>
-      <p class="h-sub">${esc(S.user.title)} · ${esc(S.user.branch)} (${bnDigits(S.user.pin)})</p>
-      <div class="stack-gap" style="margin-top:34px"><button class="opt" id="appHealth"><span class="ic">${icon("clinical_notes", 28)}</span><span class="tx"><b>${esc(t("healthApp"))}</b><span>${esc(t("selectApp"))}</span></span>${icon("chevron_right", 26, "var(--outline)")}</button></div></div>`;
-    $("#appHealth").onclick = () => go(homeName());
   };
 
   SCREENS.home = () => {
@@ -356,13 +347,13 @@
     const r = allRecords().find(x => x.id === id);
     setTitle(t("details"));
     if (!r) { content.innerHTML = `<div class="empty">${esc(t("noData"))}</div>`; return; }
-    const val = (q, v) => {
+    const val = (q, v, other) => {
       if (v == null || v === "" || (Array.isArray(v) && !v.length)) return "—";
-      if (q.type === "multi") return v.map(i => opt(q, i)).join(", ");
+      if (q.type === "multi") return v.map(i => opt(q, i) + (other && q.opts[i] && isOther(q.opts[i]) ? `: ${other}` : "")).join(", ");
       if (q.opts && typeof v === "number") return opt(q, v);
       return bnDigits(v) + (q.unit ? " " + q.unit : "");
     };
-    const kvs = (title, qs, src) => `<div class="kvs"><h4>${esc(title)}</h4>${qs.map(q => `<div class="kv"><span>${esc(lbl(q))}</span><span>${esc(val(q, src[q.k]))}</span></div>`).join("")}</div>`;
+    const kvs = (title, qs, src) => `<div class="kvs"><h4>${esc(title)}</h4>${qs.map(q => `<div class="kv"><span>${esc(lbl(q))}</span><span>${esc(val(q, src[q.k], src[q.k + "Other"]))}</span></div>`).join("")}</div>`;
     let h = `<div class="page"><div class="phead"><div class="big">${icon("person", 52)}</div><h2>${esc(r.name)}</h2><p>${fmtDate(r.date)} · ${esc(r.id)}</p><p style="font-size:13px;margin-top:2px">${esc(r.branch)}, ${esc(r.area)}</p>
       <span class="verified" style="${r.synced ? "" : "background:var(--warn-bg);color:var(--warn)"}">${icon(r.synced ? "cloud_done" : "cloud_off", 16)}${esc(r.synced ? t("synced2") : t("pend2"))}</span></div>`;
     h += kvs(t("general"), H.GENERAL, r);
@@ -372,11 +363,15 @@
   };
 
   // ---------------- the survey form (Mandatory Survey + optional Socio-Economic) ----------------
+  const isOther = o => o.en.startsWith("Others");
+  const otherText = k => ($(`[data-k="${k}Other"]`, content)?.closest(".other-box")?.hidden === false ? $(`[data-k="${k}Other"]`, content).value.trim() : "");
   function field(q, v, o = {}) {
     const req = q.req ? `<span class="star">${esc(t("mand"))}</span>` : "";
     let input;
     if (q.type === "readonly") input = `<div class="fbox ro"><input data-k="${q.k}" value="${esc(q.opts ? opt(q, v) : v)}" readonly></div>`;
     else if (q.type === "select") input = `<div class="fbox"><select data-k="${q.k}"><option value="">${esc(t("select"))}</option>${q.opts.map((x, i) => `<option value="${i}"${v === i ? " selected" : ""}>${esc(opt(q, i))}</option>`).join("")}</select></div>`;
+    else if (q.type === "multi" && q.list) return `<div class="frow stack" data-row="${q.k}"><label>${esc(lbl(q))}${req}</label><div class="fin"><div class="checks ticks" data-k="${q.k}">${q.opts.map((x, i) => `<label><input type="checkbox" value="${i}"${isOther(x) ? " data-other" : ""}${(v || []).includes(i) ? " checked" : ""}><span>${esc(opt(q, i))}</span></label>`).join("")}</div>
+      ${q.opts.some(isOther) ? `<div class="fbox other-box" hidden><input data-k="${q.k}Other" maxlength="120" placeholder="${esc(S.lang === "bn" ? "অন্যান্য — লিখুন" : "Others — please write")}"></div>` : ""}</div></div>`;
     else if (q.type === "multi") return `<div class="frow stack" data-row="${q.k}"><label>${esc(lbl(q))}${req}</label><div class="fin"><div class="checks" data-k="${q.k}">${q.opts.map((x, i) => `<label><input type="checkbox" value="${i}"${(v || []).includes(i) ? " checked" : ""}>${esc(opt(q, i))}</label>`).join("")}</div></div></div>`;
     else if (q.type === "bp") { const [s, d] = String(v || "").split("/"); input = `<div style="display:flex;gap:10px"><div class="fbox" style="flex:1"><input data-k="bp_s" inputmode="numeric" maxlength="3" placeholder="SYS ${bnDigits(120)}" value="${esc(s || "")}"></div><div class="fbox" style="flex:1"><input data-k="bp_d" inputmode="numeric" maxlength="3" placeholder="DIA ${bnDigits(80)}" value="${esc(d || "")}"><span class="unit">${q.unit}</span></div></div>`; }
     else {
@@ -428,6 +423,7 @@
     for (const q of qs) {
       if (q.type === "readonly") continue;
       const v = readField(q); rec[q.k] = v;
+      if (q.list) rec[q.k + "Other"] = otherText(q.k);
       let bad = q.req && (v == null || v === "" || (Array.isArray(v) && !v.length && q.k !== "chronic"));
       if (q.k === "mobile" && v && !/^01\d{9}$/.test(v)) bad = true;
       if (q.k === "birthYear" && v && !(+v >= 1900 && +v <= new Date().getFullYear())) bad = true;
@@ -442,7 +438,7 @@
     }
     let socio = null;
     if ($("#socioSec").classList.contains("open") || H.SOCIO.some(q => { const v = readField(q); return v != null && v !== "" && !(Array.isArray(v) && !v.length); })) {
-      socio = {}; for (const q of H.SOCIO) socio[q.k] = readField(q);
+      socio = {}; for (const q of H.SOCIO) { socio[q.k] = readField(q); if (q.list && otherText(q.k)) socio[q.k + "Other"] = otherText(q.k); }
       if (!Object.values(socio).some(v => v != null && v !== "" && !(Array.isArray(v) && !v.length))) socio = null;
     }
     const u = S.user;
@@ -624,6 +620,12 @@ Rules: use ASCII digits (0-9) for nid and birthYear; nid is digits only with no 
   $("#menuBtn").onclick = () => { if (!S.user) return; if ($("#menuBtn").dataset.mode === "back") back(); else drawer(true); };
   $$("#bnav button").forEach(b => b.onclick = () => { if (!S.user) return; const k = b.dataset.nav; if (k === "home") goHome(); else if (k === "create") { goHome(); askClientType(); } else go("list", "all"); });
   $("#scrim").onclick = () => drawer(false);
+  $("#navBack").onclick = back; $("#navHome").onclick = () => S.user ? goHome() : null;
+  content.addEventListener("change", e => {
+    if (!e.target.matches("input[data-other]")) return;
+    const box = $(".other-box", e.target.closest(".fin")); box.hidden = !e.target.checked;
+    if (e.target.checked) $("input", box).focus();
+  });
   $("#keyBtn").onclick = keyDialog; $("#keyBtn").classList.toggle("set", !!gemKey());
   $("#moreBtn").onclick = overflow;
   $("#lsw").onclick = () => setLang(S.lang === "bn" ? "en" : "bn");

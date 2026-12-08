@@ -12,7 +12,7 @@
     set(k, v) { try { localStorage.setItem("hdc." + k, JSON.stringify(v)); } catch (e) { } },
   };
   const Q = k => [...H.GENERAL, ...H.PACKAGE, ...H.SOCIO].find(q => q.k === k);
-  const en = (k, v) => { const q = Q(k); if (v == null || v === "") return ""; if (Array.isArray(v)) return v.map(i => q.opts[i] ? q.opts[i].en : i).join("; "); return q && q.opts && typeof v === "number" ? (q.opts[v] ? q.opts[v].en : v) : v; };
+  const en = (k, v, other) => { const q = Q(k); if (v == null || v === "") return ""; if (Array.isArray(v)) return v.map(i => q.opts[i] ? q.opts[i].en + (other && q.opts[i].en.startsWith("Others") ? ": " + other : "") : i).join("; "); return q && q.opts && typeof v === "number" ? (q.opts[v] ? q.opts[v].en : v) : v; };
   const nf = n => Number(n).toLocaleString("en-IN");
   const today = new Date().toISOString().slice(0, 10);
   const icon = id => `<svg viewBox="0 0 24 24"><use href="#${id}"/></svg>`;
@@ -114,14 +114,14 @@
   const DEM = [{ h: "Division", v: r => r.division }, { h: "Region", v: r => r.region }, { h: "Area", v: r => r.area }, { h: "Branch", v: r => r.branch }];
   function reportCols(kind) {
     if (kind === "socio") return [...DEM, { h: "Data Capture Date", v: r => r.date }, { h: "Recipient Name", v: r => r.name }, { h: "Recipient Mobile Number", v: r => r.mobile },
-      { h: "Asset List (multiple selection)", v: r => en("assets", r.socio.assets) }, { h: "Household Type", v: r => en("house", r.socio.house) }, { h: "Ownership of Homestead Land", v: r => en("homeLand", r.socio.homeLand) },
+      { h: "Asset List (multiple selection)", v: r => en("assets", r.socio.assets, r.socio.assetsOther) }, { h: "Household Type", v: r => en("house", r.socio.house) }, { h: "Ownership of Homestead Land", v: r => en("homeLand", r.socio.homeLand) },
       { h: "Type of Cultivable Land", v: r => en("farmLand", r.socio.farmLand) }, { h: "Household Economic Status", v: r => en("economic", r.socio.economic) }, { h: "Present Address", v: r => r.socio.presentAddr },
       { h: "Permanent Address", v: r => r.socio.permAddr }, { h: "Number of Family Members", v: r => en("familySize", r.socio.familySize) }, { h: "Number of Children in the Family", v: r => en("children", r.socio.children) },
       { h: "Number of Pregnant Women", v: r => en("pregnant", r.socio.pregnant) }, { h: "Any Person with Disability in the Family", v: r => en("disability", r.socio.disability) }];
     if (kind === "detail") return [...DEM, { h: "Data Capture Date", v: r => r.date }, { h: "SK Name", v: r => r.sk }, { h: "Patient Name", v: r => r.name }, { h: "Patient Mobile Number", v: r => r.mobile },
       { h: "Patient Type", v: r => en("clientType", r.clientType) }, { h: "Member No", v: r => r.memberNo }, { h: "Household Head (Husband/Father)", v: r => r.headName }, { h: "Gender", v: r => en("gender", r.gender) },
       { h: "Year of Birth", v: r => r.birthYear }, { h: "NID Number", v: r => r.nid }, { h: "Blood Group", v: r => en("blood", r.blood) }, { h: "Occupation", v: r => r.occupation },
-      { h: "Package Type", v: r => en("package", r.package) }, { h: "Service Type", v: r => en("service", r.service) }, { h: "Physical Problems (long-term)", v: r => en("chronic", r.chronic) },
+      { h: "Package Type", v: r => en("package", r.package) }, { h: "Service Type", v: r => en("service", r.service) }, { h: "Physical Problems (long-term)", v: r => en("chronic", r.chronic, r.chronicOther) },
       { h: "Height (cm)", v: r => r.height, n: 1 }, { h: "Weight (kg)", v: r => r.weight, n: 1 }, { h: "Temperature (°F)", v: r => r.temp, n: 1 }, { h: "Haemoglobin (g/dL)", v: r => r.hb, n: 1 },
       { h: "Urine Test", v: r => r.urine }, { h: "Diabetes Test (mmol/L)", v: r => r.diabetes, n: 1 }, { h: "Pressure Test (mmHg)", v: r => r.bp }, { h: "Eye Test", v: r => en("eye", r.eye) || "No problem" },
       { h: "Glucose (mmol/L)", v: r => r.glucose, n: 1 }, { h: "Glasses", v: r => en("glasses", r.glasses) }, { h: "Disease Background", v: r => en("background", r.background) },

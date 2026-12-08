@@ -23,7 +23,7 @@
     { k: "occupation", bn: "পেশা", en: "Occupation", type: "text", req: true },
     { k: "package", bn: "প্যাকেজের ধরন", en: "Package type", type: "select", req: true, opts: [O("প্যাকেজ ১", "Package 1"), O("প্যাকেজ ২", "Package 2")] },
     { k: "service", bn: "সেবার ধরণ", en: "Service type", type: "select", req: true, opts: [O("এনসিডি", "NCD"), O("গর্ভকালীন সেবা", "Antenatal care"), O("প্রসূতি পরবর্তী সেবা", "Postnatal care")] },
-    { k: "chronic", bn: "শারীরিক সমস্যা (দীর্ঘমেয়াদী)", en: "Physical problems (long-term)", type: "multi", req: false, opts: [O("ডায়াবেটিস", "Diabetes"), O("প্রেশার", "Blood pressure"), O("অন্যান্য", "Others")] },
+    { k: "chronic", bn: "শারীরিক সমস্যা (দীর্ঘমেয়াদী)", en: "Physical problems (long-term)", type: "multi", list: true, req: false, opts: [O("ডায়াবেটিস", "Diabetes"), O("প্রেশার", "Blood pressure"), O("অন্যান্য", "Others")] },
     { k: "height", bn: "উচ্চতা", en: "Height", type: "number", req: true, unit: "cm" },
     { k: "weight", bn: "ওজন", en: "Weight", type: "number", req: true, unit: "kg" },
     { k: "temp", bn: "শারীরিক তাপমাত্রা", en: "Temperature", type: "number", req: true, unit: "°F" },
@@ -34,7 +34,7 @@
     { k: "urine", bn: "ইউরিন টেস্ট", en: "Urine test", type: "text", req: true, pkg: [1], ph: O("ফলাফল", "Result") },
     { k: "diabetes", bn: "ডায়াবেটিস টেস্ট", en: "Diabetes test", type: "number", req: true, unit: "mmol/L", pkg: [1, 2] },
     { k: "bp", bn: "প্রেশার টেস্ট", en: "Blood pressure test", type: "bp", req: true, unit: "mmHg", pkg: [1, 2] },
-    { k: "eye", bn: "চোখের টেস্ট", en: "Eye test", type: "multi", req: false, opts: EYE, pkg: [1, 2] },
+    { k: "eye", bn: "চোখের টেস্ট", en: "Eye test", type: "multi", list: true, req: false, opts: EYE, pkg: [1, 2] },
     { k: "glucose", bn: "Glucose", en: "Glucose", type: "number", req: true, unit: "mmol/L", pkg: [1, 2] },
     { k: "glasses", bn: "চশমা", en: "Glasses", type: "select", req: true, opts: YES_NO, pkg: [1, 2] },
     { k: "background", bn: "রোগের প্রেক্ষাপট", en: "Disease background", type: "select", req: true, opts: BACKGROUND, pkg: [1, 2] },
@@ -45,7 +45,7 @@
 
   // ---------- BRD 13 "Socio Economic Profile Questions (Not Mandatory)" ----------
   const SOCIO = [
-    { k: "assets", bn: "সম্পদের তালিকা (একাধিক নির্বাচন করুন)", en: "Assets owned (select all that apply)", type: "multi", group: "asset", opts: [
+    { k: "assets", bn: "সম্পদের তালিকা (একাধিক নির্বাচন করুন)", en: "Assets owned (select all that apply)", type: "multi", list: true, group: "asset", opts: [
       O("খাট", "Bed"), O("চেয়ার/টেবিল", "Chair/table"), O("আলমারি", "Almirah"), O("টেলিভিশন", "Television"), O("মোবাইল ফোন", "Mobile phone"),
       O("সাইকেল", "Bicycle"), O("মোটরসাইকেল", "Motorcycle"), O("রিকশা/ভ্যান", "Rickshaw/van"), O("সেলাই মেশিন", "Sewing machine"), O("ফ্রিজ", "Fridge"),
       O("বৈদ্যুতিক ফ্যান", "Electric fan"), O("কম্পিউটার/ল্যাপটপ", "Computer/laptop"), O("গবাদি পশু (গরু/ছাগল)", "Livestock (cow/goat)"), O("অন্যান্য (উল্লেখ করুন)", "Others (specify)")] },

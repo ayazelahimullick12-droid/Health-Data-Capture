@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Health Data Capture</title>
 <link rel="icon" href="img/ic_launcher.png">
-<link rel="stylesheet" href="styles.css?v=202612073">
+<link rel="stylesheet" href="styles.css?v=202612082">
 </head>
 <body>
 <main class="stage">
@@ -26,6 +26,11 @@
         <button data-nav="create"><span class="ms">add_circle</span><span class="nl"></span></button>
         <button data-nav="history"><span class="ms">history</span><span class="nl"></span></button>
       </nav>
+      <div class="nbar">
+        <button id="navBack" title="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ddd"><path d="M19 4v16L5 12z"/></svg></button>
+        <button id="navHome" title="Home"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#ddd" stroke-width="2.5"/></svg></button>
+        <button title="Recent"><svg width="16" height="16" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="#ddd" stroke-width="2.5"/></svg></button>
+      </div>
       <button class="keybtn" id="keyBtn" title="Gemini API key"><span class="ms">key</span></button>
       <div id="scrim"></div>
       <nav id="drawer"></nav>
@@ -33,7 +38,7 @@
     </div>
   </div>
 </main>
-<script src="data.js?v=202612073"></script>
-<script src="app.js?v=202612073"></script>
+<script src="data.js?v=202612082"></script>
+<script src="app.js?v=202612082"></script>
 </body>
 </html>
