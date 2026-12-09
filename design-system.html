@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Data Capture — Design system</title>
+<link rel="icon" href="img/ic_launcher.png">
+<style>
+@font-face { font-family: "Inter"; src: url(fonts/inter.woff2?v=202612073) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Public Sans"; src: url(fonts/publicsans.woff2?v=202612073) format("woff2"); font-weight: 400 900; font-display: swap; }
+:root { --primary: #c8177f; --secondary: #fb3199; --tertiary: #742500; --neutral: #f5f7fa; --error: #ba1a1a;
+  --card: #eceef1; --ink: #191c1e; --muted: #747783; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 36px 40px 48px; background: #f7f9fc; background-image: radial-gradient(#d9dce2 1px, transparent 1px); background-size: 16px 16px; color: var(--ink); font: 14px/1.5 "Inter", system-ui, sans-serif; }
+h1 { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; font: 600 22px "Public Sans", sans-serif; color: #5c5f6a; }
+h1 svg { color: #747783; }
+.board { background: #d6d8dc; border-radius: 22px; padding: 12px; display: grid; gap: 12px; grid-template-columns: 300px 1.15fr 1fr 1fr; grid-template-rows: repeat(3, 190px) ; max-width: 1180px; }
+.card { background: var(--card); border-radius: 22px; padding: 18px 20px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.sw { grid-column: 1; grid-row: 1 / 4; display: grid; grid-template-rows: repeat(4, 1fr); gap: 12px; }
+.sw .s { border-radius: 22px; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+.sw .top { flex: 1; padding: 14px 16px; display: flex; justify-content: space-between; align-items: flex-start; font: 600 12px "Public Sans", sans-serif; }
+.sw .top b { font-weight: 700; letter-spacing: .01em; }
+.sw .strip { height: 62px; display: flex; flex: none; }
+.sw .strip i { flex: 1; }
+.cap { position: absolute; top: 14px; left: 20px; right: 20px; display: flex; justify-content: space-between; font: 600 11.5px "Public Sans", sans-serif; color: #868995; }
+.type { grid-column: 2; align-items: flex-end; justify-content: flex-end; padding-bottom: 0; }
+.type .aa { font-size: 150px; line-height: .9; margin: 0 -2px -6px 0; }
+.headline .aa { font-family: "Public Sans", sans-serif; font-weight: 500; color: #1a1c1f; }
+.body .aa, .label .aa { font-family: "Inter", sans-serif; font-weight: 400; color: #444651; }
+.btns { grid-column: 3; grid-row: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: center; }
+.b { height: 44px; border: 1px solid transparent; font: 600 13px "Inter", sans-serif; display: flex; align-items: center; justify-content: center; cursor: default; }
+.b.p { background: var(--primary); color: #fff; }
+.b.s { background: #f6dce9; color: #6e0a40; }
+.b.i { background: #2d3133; color: #fff; }
+.b.o { background: transparent; border-color: #747783; color: #2d3133; }
+.search { grid-column: 4; grid-row: 1; }
+.search div { width: 100%; height: 42px; border: 1px solid #c4c6d3; background: #e2e4e8; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: #6a6d79; font-size: 13px; }
+.bars { grid-column: 3; grid-row: 2; flex-direction: column; align-items: stretch; justify-content: center; gap: 22px; }
+.bar { height: 5px; background: #dcdee3; }
+.bar i { display: block; height: 100%; }
+.nav { grid-column: 4; grid-row: 2; }
+.pill { width: 100%; height: 48px; background: #e2e4e8; border-radius: 16px; display: flex; justify-content: center; align-items: center; gap: 10px; }
+.pill span { width: 32px; height: 32px; display: grid; place-items: center; color: #3b4150; }
+.pill span.on { background: var(--primary); color: #fff; }
+.ib1 { grid-column: 3; grid-row: 3; width: auto; }
+.sq { width: 30px; height: 30px; display: grid; place-items: center; color: #fff; }
+.lbl { height: 36px; padding: 0 14px; display: flex; align-items: center; gap: 8px; color: #fff; font: 600 12px "Inter", sans-serif; background: var(--primary); }
+.row3 { grid-column: 3 / 5; grid-row: 3; display: grid; grid-template-columns: 1fr 1.25fr 1.8fr; gap: 12px; }
+.row3 .card { height: 100%; }
+.gap4 { display: flex; gap: 10px; }
+svg { display: block; }
+@media (max-width: 1100px) { .board { grid-template-columns: 1fr 1fr; grid-template-rows: auto; } .sw, .type, .btns, .search, .bars, .nav, .row3 { grid-column: auto; grid-row: auto; } .sw { grid-column: 1 / 3; } .card { min-height: 160px; } .row3 { grid-column: 1 / 3; } }
+</style>
+</head>
+<body>
+<h1><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.4c2.8 0 4.6-2 4.6-4.6C22 6.9 17.5 3 12 3zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Health Data Capture</h1>
+<div class="board">
+  <div class="sw" id="sw"></div>
+
+  <div class="card type headline"><div class="cap"><span>Headline</span><span>Public Sans</span></div><div class="aa">Aa</div></div>
+  <div class="card type body" style="grid-row:2"><div class="cap"><span>Body</span><span>Inter</span></div><div class="aa">Aa</div></div>
+  <div class="card type label" style="grid-row:3"><div class="cap"><span>Label</span><span>Inter</span></div><div class="aa">Aa</div></div>
+
+  <div class="card btns"><div class="b p">Primary</div><div class="b s">Secondary</div><div class="b i">Inverted</div><div class="b o">Outlined</div></div>
+  <div class="card search"><div><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>Search</div></div>
+
+  <div class="card bars"><div class="bar"><i style="width:70%;background:var(--primary)"></i></div><div class="bar"><i style="width:86%;background:var(--secondary)"></i></div><div class="bar"><i style="width:55%;background:var(--tertiary)"></i></div></div>
+  <div class="card nav"><div class="pill">
+    <span class="on"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></span>
+    <span><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg></span>
+    <span><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg></span></div></div>
+
+  <div class="row3">
+    <div class="card"><div class="sq" style="background:var(--tertiary);width:34px;height:34px"><svg width="16" height="16" viewBox="0 0 24 24" fill="#ff9d6e"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7L3 17.3zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7L20.7 7z"/></svg></div></div>
+    <div class="card"><div class="lbl"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7L3 17.3zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7L20.7 7z"/></svg>Label</div></div>
+    <div class="card"><div class="gap4">
+      <div class="sq" style="background:var(--primary)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 5.6 5 7l1.4-2.5L5 2l2.5 1.4L10 2 8.600 4.500 10 7 7.500 5.600zM19.500 14.400 22 13l-1.400 2.500L22 18l-2.500-1.400L17 18l1.400-2.500L17 13l2.500 1.400zM22 2l-1.400 2.500L22 7l-2.500-1.400L17 7l1.400-2.500L17 2l2.500 1.400L22 2zM13.300 7.300 2.700 17.900a1 1 0 0 0 0 1.400l1.100 1.100a1 1 0 0 0 1.400 0L15.800 9.800l-2.500-2.500z"/></svg></div>
+      <div class="sq" style="background:var(--secondary)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 6.500 11h11L12 2zM17.500 13a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM3 13.500h8V21.500H3z"/></svg></div>
+      <div class="sq" style="background:var(--tertiary)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.400 11.600l-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.400l9 9a2 2 0 0 0 2.800 0l7-7a2 2 0 0 0 0-2.800zM6.500 8a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3z"/></svg></div>
+      <div class="sq" style="background:var(--error)"><svg width="16" height="16" viewBox="0 0 24 24" fill="#ffd2cd"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.500l-1-1h-5l-1 1H5v2h14V4z"/></svg></div>
+    </div></div>
+  </div>
+</div>
+<script>
+// swatches: dark → colour → light, 12 steps like the Stitch "Asha Field" board
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const hex2 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const css = c => `rgb(${c.join(",")})`;
+const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+const SW = [["Primary", "#C8177F"], ["Secondary", "#FB3199"], ["Tertiary", "#742500"], ["Neutral", "#F5F7FA"]];
+document.getElementById("sw").innerHTML = SW.map(([n, h]) => {
+  const c = hex2(h), cells = [];
+  for (let i = 0; i < 12; i++) { const t = i / 11; cells.push(t < .45 ? mix([0, 0, 0], c, t / .45) : mix(c, [255, 255, 255], (t - .45) / .55)); }
+  if (n === "Neutral") { cells.length = 0; for (let i = 0; i < 12; i++) { const v = Math.round(255 * (i / 11) ** 1.25); cells.push([v, v, v]); } }
+  const dark = lum(c) < .4;
+  return `<div class="s"><div class="top" style="background:${h};color:${dark ? "#fff" : "#111"}"><span>${n}</span><b>${h.toUpperCase()}</b></div><div class="strip">${cells.map(x => `<i style="background:${css(x)}"></i>`).join("")}</div></div>`;
+}).join("");
+</script>
+</body>
+</html>
